@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scary Links Lesson</title>
+  <style>
+    body { background: #111; color: #eee; font-family: sans-serif; margin: 0; padding: 0; }
+    .rule { background: #222; padding: 1em; margin: 0; border-bottom: 2px solid #333; }
+    .badge { display: inline-block; background: #e74c3c; color: #fff; padding: 0.2em 0.7em; border-radius: 1em; font-weight: bold; margin-right: 0.7em; }
+    .text { display: inline; }
+    .lead { margin: 1.5em; font-size: 1.2em; }
+    .links { display: flex; flex-wrap: wrap; gap: 1em; margin: 2em; }
+    .fake-link { color: #4fc3f7; text-decoration: underline; cursor: pointer; font-size: 1.1em; transition: transform 0.1s; }
+    .fake-link:hover { color: #fff; text-shadow: 0 0 4px #4fc3f7; }
+    footer { margin: 2em; color: #aaa; font-size: 1em; text-align: center; }
+    .scare { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(20,0,30,0.93); color: #fff; z-index: 1000; align-items: center; justify-content: center; flex-direction: column; text-align: center; font-size: 1.5em; }
+    .scare.on { display: flex; animation: pop 0.3s; }
+    .ghost { margin-top: 2em; font-size: 1.2em; color: #ffb347; }
+    @keyframes pop { from { transform: scale(0.8); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="rule">
+      <div class="badge">NOTICE</div>
+      <div class="text">اموزش های رایگان هک و امنیت ارائه شده توسط کلاب دژبان</div>
+    </div>
+
+    <p class="lead">Some links are safe. Most are boring. But some links are traps — they're made to trick you. it's a quick reminder: rules exist for a reason.</p>
+
+    <section aria-label="links list">
+      <div class="links">
+        <a class="fake-link" data-hint="too-good-to-be-true">دوره اموزش حرفه ای لینوکس</a>
+        <a class="fake-link" data-hint="urgent">دوره اموزش استراتژی های دواپس</a>
+        <a class="fake-link" data-hint="friend-request">docker</a>
+        <a class="fake-link" data-hint="mystery">اموزش نتورک پلاس</a>
+        <a class="fake-link" data-hint="install">هک قانونمند</a>
+        <a class="fake-link" data-hint="video">اموزش پایتون با جادی</a>
+        <a class="fake-link" data-hint="link">امنیت شبکه</a>
+        <a class="fake-link" data-hint="survey">کالی بنفش</a>
+      </div>
+    </section>
+
+    <footer>Tip: When in doubt — pause, read the URL, and ask. Rule #1 is the easiest one to follow.</footer>
+  </main>
+
+  <div id="scare" class="scare" role="alertdialog" aria-hidden="true">
+    <h3>Oops.</h3>
+    <p>قانون اول، یاد بگیر رو هر لینکی کلیک نکنی کچل سیگما حتی اگر </b>من <b>اون لینکو برات میفرستم :)</p>
+    <div class="ghost">— don't be stupid —</div>
+  </div>
+
+  <script>
+    // Prevent any default navigation and show the "scare" overlay once per session
+    (function(){
+      const links = document.querySelectorAll('.fake-link');
+      const scare = document.getElementById('scare');
+      let shown = false;
+
+      function handleClick(e){
+        e.preventDefault();
+        // small visual ripple
+        const el = e.currentTarget;
+        el.style.transform = 'scale(0.98)';
+        setTimeout(()=>el.style.transform='',140);
+
+        // If user clicks more than once quickly, escalate
+        if(!shown){
+          shown = true;
+          // Slight delay to feel like something "happened"
+          setTimeout(()=>{
+            scare.classList.add('on');
+            scare.setAttribute('aria-hidden','false');
+            // play a short beep (most browsers will block autoplay; ignoring errors)
+            try{
+              const ctx = new (window.AudioContext||window.webkitAudioContext)();
+              const o = ctx.createOscillator();
+              o.type='sine';o.frequency.value=180;const g=ctx.createGain();g.gain.value=0.06;o.connect(g);g.connect(ctx.destination);o.start();
+              setTimeout(()=>{o.stop();ctx.close()},220);
+            }catch(err){/* ignore audio errors */}
+          },380);
+        } else {
+          // If already shown, give a firmer message flash
+          scare.classList.remove('on');
+          void scare.offsetWidth; // force reflow
+          scare.classList.add('on');
+        }
+      }
+
+      links.forEach(a => a.addEventListener('click', handleClick));
+
+      // Close scare on any key or click outside
+      function hideScare(){
+        scare.classList.remove('on');
+        scare.setAttribute('aria-hidden','true');
+      }
+      scare.addEventListener('click', hideScare);
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') hideScare(); });
+
+      // Extra: random subtle disturb on idle to keep the vibe
+      let idle=0;
+      setInterval(()=>{
+        idle++;
+        if(idle>35 && Math.random()>0.86){
+          document.body.style.background = `radial-gradient(ellipse at ${20+Math.random()*60}% ${20+Math.random()*60}%, #0b0b0b 0%, #000 60%)`;
+          idle=0;
+        }
+      },1000);
+      document.addEventListener('mousemove',()=>idle=0);
+      document.addEventListener('keydown',()=>idle=0);
+    })();
+  </script>
+</body>
+</html>
